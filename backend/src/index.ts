@@ -1,10 +1,7 @@
-import express from "express";
+import { createApp } from "./app";
 
-const app = express();
 const port = Number(process.env.PORT ?? 3000);
 
-app.use(express.json());
-
-app.listen(port, () => {
+createApp().listen(port, () => {
     console.log(`Backend listening on port ${port}`);
 });
