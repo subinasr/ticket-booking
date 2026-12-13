@@ -1,5 +1,6 @@
 import express from "express";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
+import { bookingsRouter } from "./routes/bookings";
 import { healthRouter } from "./routes/health";
 import { tiersRouter } from "./routes/tiers";
 
@@ -10,6 +11,7 @@ export function createApp() {
 
     app.use("/health", healthRouter);
     app.use("/api/tiers", tiersRouter);
+    app.use("/api/bookings", bookingsRouter);
 
     app.use(notFoundHandler);
     app.use(errorHandler);
