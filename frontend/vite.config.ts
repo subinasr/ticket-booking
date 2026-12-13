@@ -3,4 +3,10 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
     plugins: [react()],
+    server: {
+        // Forward API calls to the backend
+        proxy: {
+            "/api": "http://localhost:3000",
+        },
+    },
 });
