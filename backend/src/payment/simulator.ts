@@ -12,8 +12,9 @@ export interface SimulatePaymentOptions {
 const DEFAULT_FAILURE_RATE = 0.2;
 
 function failureRateFromEnv(): number {
-    const parsed = Number(process.env.PAYMENT_FAILURE_RATE);
-    if (process.env.PAYMENT_FAILURE_RATE === undefined || Number.isNaN(parsed) || parsed < 0 || parsed > 1) {
+    const raw = process.env.PAYMENT_FAILURE_RATE;
+    const parsed = Number(raw);
+    if (raw === undefined || raw.trim() === "" || Number.isNaN(parsed) || parsed < 0 || parsed > 1) {
         return DEFAULT_FAILURE_RATE;
     }
     return parsed;
