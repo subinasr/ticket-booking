@@ -17,10 +17,12 @@ export function useOrder(tiers: Tier[]) {
         [tiers],
     );
 
+    const clear = useCallback(() => setQuantities({}), []);
+
     const lines = useMemo(() => buildOrderLines(tiers, quantities), [tiers, quantities]);
     const totalCents = orderTotalCents(lines);
 
     const quantityFor = useCallback((tier: Tier) => effectiveQuantity(tier, quantities), [quantities]);
 
-    return { lines, totalCents, quantityFor, setQuantity };
+    return { lines, totalCents, quantityFor, setQuantity, clear };
 }

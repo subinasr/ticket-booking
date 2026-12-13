@@ -6,9 +6,22 @@ import { useOrder } from "./hooks/useOrder";
 import { useTiers } from "./hooks/useTiers";
 
 function App() {
-    const { tiers, loading, error, reload } = useTiers();
-    const { lines, totalCents, quantityFor, setQuantity } = useOrder(tiers);
+    const { tiers, loading, error, reload, refresh } = useTiers();
+    const { lines, totalCents, quantityFor, setQuantity, clear } = useOrder(tiers);
     const { state, submit } = useCheckout();
+
+    async function handleSubmit() {
+        const result = await submit(lines);
+        if (result === null) {
+            return;
+        }
+        if (result.ok) {
+            clear();
+            await refresh();
+        } else if (result.code === "INSUFFICIENT_STOCK") {
+            await refresh();
+        }
+    }
 
     return (
         <main>
@@ -24,7 +37,7 @@ function App() {
             {tiers.length > 0 && (
                 <>
                     <OrderSummary lines={lines} totalCents={totalCents} />
-                    <CheckoutPanel state={state} canSubmit={lines.length > 0} onSubmit={() => submit(lines)} />
+                    <CheckoutPanel state={state} canSubmit={lines.length > 0} onSubmit={handleSubmit} />
                 </>
             )}
         </main>

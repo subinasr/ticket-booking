@@ -1,8 +1,8 @@
 import { useCallback, useRef, useState } from "react";
 import { ApiError, createBooking } from "../api/client";
 import { newIdempotencyKey } from "../api/idempotency";
-import type { Booking } from "../api/types";
-import { isAmbiguousFailure } from "../checkout";
+import type { ApiErrorCode, Booking } from "../api/types";
+import { failureMessage, isAmbiguousFailure } from "../checkout";
 import { toRequestItems, type OrderLine } from "../order";
 
 export type CheckoutState =
@@ -11,6 +11,8 @@ export type CheckoutState =
     | { status: "success"; booking: Booking }
     | { status: "error"; message: string };
 
+export type CheckoutResult = { ok: true } | { ok: false; code: ApiErrorCode | null };
+
 export function useCheckout() {
     const [state, setState] = useState<CheckoutState>({ status: "idle" });
 
@@ -18,9 +20,9 @@ export function useCheckout() {
     // using ref so a second click in the same tick is ignored before React re-renders
     const inFlight = useRef(false);
 
-    const submit = useCallback(async (lines: OrderLine[]) => {
+    const submit = useCallback(async (lines: OrderLine[]): Promise<CheckoutResult | null> => {
         if (inFlight.current || lines.length === 0) {
-            return;
+            return null;
         }
         inFlight.current = true;
 
@@ -37,12 +39,13 @@ export function useCheckout() {
             const { booking } = await createBooking(items, key);
             attempt.current = null;
             setState({ status: "success", booking });
+            return { ok: true };
         } catch (err) {
             if (!isAmbiguousFailure(err)) {
                 attempt.current = null;
             }
-            const message = err instanceof ApiError ? err.message : "Something went wrong. Please try again.";
-            setState({ status: "error", message });
+            setState({ status: "error", message: failureMessage(err) });
+            return { ok: false, code: err instanceof ApiError ? err.code : null };
         } finally {
             inFlight.current = false;
         }

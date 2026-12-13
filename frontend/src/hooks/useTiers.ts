@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, getTiers } from "../api/client";
 import type { Tier } from "../api/types";
+
+const POLL_INTERVAL_MS = 10_000;
 
 interface TiersState {
     tiers: Tier[];
@@ -8,35 +10,65 @@ interface TiersState {
     error: string | null;
 }
 
+type LoadResult = { tiers: Tier[] } | { error: string };
+
+async function loadTiers(): Promise<LoadResult> {
+    try {
+        return { tiers: await getTiers() };
+    } catch (err) {
+        return { error: err instanceof ApiError ? err.message : "Something went wrong loading tickets." };
+    }
+}
+
+function applyResult(prev: TiersState, result: LoadResult): TiersState {
+    if ("tiers" in result) {
+        return { tiers: result.tiers, loading: false, error: null };
+    }
+    return { ...prev, loading: false, error: result.error };
+}
+
 export function useTiers() {
     const [state, setState] = useState<TiersState>({ tiers: [], loading: true, error: null });
-    const [reloadCount, setReloadCount] = useState(0);
+    // Only the most recent request updates the state
+    const latestRequest = useRef(0);
 
     useEffect(() => {
-        let cancelled = false;
+        let active = true;
 
-        getTiers()
-            .then((tiers) => {
-                if (!cancelled) {
-                    setState({ tiers, loading: false, error: null });
-                }
-            })
-            .catch((err: unknown) => {
-                if (!cancelled) {
-                    const message = err instanceof ApiError ? err.message : "Something went wrong loading tickets.";
-                    setState((prev) => ({ ...prev, loading: false, error: message }));
+        const poll = () => {
+            const requestId = ++latestRequest.current;
+            void loadTiers().then((result) => {
+                if (active && requestId === latestRequest.current) {
+                    setState((prev) => applyResult(prev, result));
                 }
             });
+        };
+
+        poll();
+        const timer = setInterval(() => {
+            if (!document.hidden) {
+                poll();
+            }
+        }, POLL_INTERVAL_MS);
 
         return () => {
-            cancelled = true;
+            active = false;
+            clearInterval(timer);
         };
-    }, [reloadCount]);
+    }, []);
+
+    const refresh = useCallback(async () => {
+        const requestId = ++latestRequest.current;
+        const result = await loadTiers();
+        if (requestId === latestRequest.current) {
+            setState((prev) => applyResult(prev, result));
+        }
+    }, []);
 
     const reload = useCallback(() => {
         setState((prev) => ({ ...prev, loading: true, error: null }));
-        setReloadCount((count) => count + 1);
-    }, []);
+        void refresh();
+    }, [refresh]);
 
-    return { ...state, reload };
+    return { ...state, reload, refresh };
 }

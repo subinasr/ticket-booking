@@ -30,20 +30,23 @@ export function TierList({ tiers, loading, error, onRetry, quantityFor, onQuanti
     }
 
     return (
-        <ul aria-label="Ticket tiers">
-            {tiers.map((tier) => (
-                <li key={tier.id}>
-                    <h2>{tierLabel(tier.name)}</h2>
-                    <p>{formatUsd(tier.priceCents)}</p>
-                    <p>{tier.remaining === 0 ? "Sold out" : `${tier.remaining} left`}</p>
-                    <QuantityStepper
-                        label={tierLabel(tier.name)}
-                        value={quantityFor(tier)}
-                        max={maxSelectable(tier)}
-                        onChange={(quantity) => onQuantityChange(tier, quantity)}
-                    />
-                </li>
-            ))}
-        </ul>
+        <>
+            {error !== null && <p role="alert">Couldn't refresh availability, showing the last known numbers.</p>}
+            <ul aria-label="Ticket tiers">
+                {tiers.map((tier) => (
+                    <li key={tier.id}>
+                        <h2>{tierLabel(tier.name)}</h2>
+                        <p>{formatUsd(tier.priceCents)}</p>
+                        <p>{tier.remaining === 0 ? "Sold out" : `${tier.remaining} left`}</p>
+                        <QuantityStepper
+                            label={tierLabel(tier.name)}
+                            value={quantityFor(tier)}
+                            max={maxSelectable(tier)}
+                            onChange={(quantity) => onQuantityChange(tier, quantity)}
+                        />
+                    </li>
+                ))}
+            </ul>
+        </>
     );
 }
