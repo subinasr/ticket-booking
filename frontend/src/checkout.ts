@@ -16,8 +16,8 @@ export function failureMessage(err: unknown): string {
     switch (err.code) {
         case "INSUFFICIENT_STOCK": {
             const tier = (err.details as { tier?: TierName } | undefined)?.tier;
-            const name = tier === undefined ? "the selected" : tierLabel(tier);
-            return `Sorry, there aren't enough ${name} tickets left. Someone else may have booked them first. We've updated the availability, so please adjust your order.`;
+            const name = tier === undefined ? "" : `${tierLabel(tier)} `;
+            return `Sorry, there aren't enough ${name}tickets left. Someone else may have booked them first. We've updated the availability, so please adjust your order.`;
         }
         case "PAYMENT_FAILED":
             return "Your payment didn't go through, so no tickets were booked. Please try again.";
