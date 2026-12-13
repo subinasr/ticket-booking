@@ -16,6 +16,10 @@ export const createBookingBodySchema = z.object({
 
 export type CreateBookingBody = z.infer<typeof createBookingBodySchema>;
 
+export const bookingIdParamsSchema = z.object({
+    id: z.uuid(),
+});
+
 // Users are mocked
 export const bookingHeadersSchema = z.object({
     idempotencyKey: z.string().min(1).max(128),
