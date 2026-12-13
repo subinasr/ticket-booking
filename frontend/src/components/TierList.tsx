@@ -1,14 +1,18 @@
 import type { Tier } from "../api/types";
 import { formatUsd, tierLabel } from "../format";
+import { maxSelectable } from "../order";
+import { QuantityStepper } from "./QuantityStepper";
 
 interface TierListProps {
     tiers: Tier[];
     loading: boolean;
     error: string | null;
     onRetry: () => void;
+    quantityFor: (tier: Tier) => number;
+    onQuantityChange: (tier: Tier, quantity: number) => void;
 }
 
-export function TierList({ tiers, loading, error, onRetry }: TierListProps) {
+export function TierList({ tiers, loading, error, onRetry, quantityFor, onQuantityChange }: TierListProps) {
     // Keep last known tiers visible while a reload is in progress
     if (loading && tiers.length === 0) {
         return <p role="status">Loading tickets…</p>;
@@ -32,6 +36,12 @@ export function TierList({ tiers, loading, error, onRetry }: TierListProps) {
                     <h2>{tierLabel(tier.name)}</h2>
                     <p>{formatUsd(tier.priceCents)}</p>
                     <p>{tier.remaining === 0 ? "Sold out" : `${tier.remaining} left`}</p>
+                    <QuantityStepper
+                        label={tierLabel(tier.name)}
+                        value={quantityFor(tier)}
+                        max={maxSelectable(tier)}
+                        onChange={(quantity) => onQuantityChange(tier, quantity)}
+                    />
                 </li>
             ))}
         </ul>
