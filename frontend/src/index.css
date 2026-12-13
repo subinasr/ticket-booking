@@ -1,4 +1,271 @@
+:root {
+    --bg: #f5f6f8;
+    --surface: #ffffff;
+    --text: #1b1f27;
+    --muted: #5b6472;
+    --border: #d9dde3;
+    --primary: #1f4fd8;
+    --primary-hover: #1a42b4;
+    --focus: #8fb0ff;
+    --error-bg: #fdecec;
+    --error-text: #8a1c1c;
+    --success-bg: #e8f6ec;
+    --success-text: #14532d;
+    --warning-bg: #fff4e0;
+    --warning-text: #8a4b00;
+    --radius: 12px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
 body {
     margin: 0;
+    background: var(--bg);
+    color: var(--text);
     font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+}
+
+h1,
+h2,
+p,
+ul {
+    margin: 0;
+}
+
+button {
+    font: inherit;
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+button:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+}
+
+/* Layout */
+
+.app {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 24px 16px 48px;
+}
+
+.app-title {
+    font-size: 1.75rem;
+}
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+}
+
+/* Tiers */
+
+.tier-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    padding: 0;
+    list-style: none;
+}
+
+.tier-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.tier-card.is-sold-out {
+    background: #eef0f3;
+}
+
+.tier-name {
+    font-size: 1.1rem;
+}
+
+.tier-price {
+    font-size: 1.6rem;
+    font-weight: 700;
+}
+
+.tier-stock {
+    align-self: flex-start;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: #eef0f3;
+    color: var(--muted);
+    font-size: 0.875rem;
+}
+
+.tier-stock.is-low {
+    background: var(--warning-bg);
+    color: var(--warning-text);
+}
+
+.tier-stock.is-sold-out {
+    background: var(--error-bg);
+    color: var(--error-text);
+}
+
+/* Quantity stepper */
+
+.stepper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 4px;
+}
+
+.stepper-button {
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 1.4rem;
+    line-height: 1;
+}
+
+.stepper-button:hover:not(:disabled) {
+    background: var(--bg);
+}
+
+.stepper-value {
+    min-width: 2ch;
+    font-size: 1.25rem;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+/* Order summary and checkout */
+
+.summary,
+.checkout {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.summary-title {
+    font-size: 1.1rem;
+}
+
+.summary-empty {
+    color: var(--muted);
+}
+
+.summary-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 0;
+    list-style: none;
+}
+
+.summary-total {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.button {
+    min-height: 48px;
+    padding: 0 20px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+.button-primary {
+    background: var(--primary);
+    color: #ffffff;
+}
+
+.button-primary:hover:not(:disabled) {
+    background: var(--primary-hover);
+}
+
+.button-secondary {
+    background: var(--surface);
+    border-color: var(--border);
+    color: var(--text);
+}
+
+/* Messages */
+
+.notice {
+    padding: 12px 16px;
+    border-radius: 10px;
+}
+
+.notice-error {
+    background: var(--error-bg);
+    color: var(--error-text);
+}
+
+.notice-success {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: var(--success-bg);
+    color: var(--success-text);
+}
+
+.notice-title {
+    font-size: 1.1rem;
+}
+
+.notice-list {
+    padding-left: 20px;
+}
+
+.reference {
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+}
+
+.notice-action {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.status-text {
+    color: var(--muted);
+}
+
+/* Wider screens */
+
+@media (min-width: 640px) {
+    .app {
+        padding-top: 40px;
+    }
+
+    .app-title {
+        font-size: 2.25rem;
+    }
+
+    .button-primary {
+        align-self: flex-start;
+        min-width: 220px;
+    }
 }

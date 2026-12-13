@@ -24,8 +24,8 @@ function App() {
     }
 
     return (
-        <main>
-            <h1>Ticket Booking</h1>
+        <main className="app">
+            <h1 className="app-title">Ticket Booking</h1>
             <TierList
                 tiers={tiers}
                 loading={loading}

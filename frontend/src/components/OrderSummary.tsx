@@ -8,12 +8,12 @@ interface OrderSummaryProps {
 
 export function OrderSummary({ lines, totalCents }: OrderSummaryProps) {
     return (
-        <section aria-label="Order summary">
-            <h2>Your order</h2>
+        <section aria-label="Order summary" className="card summary">
+            <h2 className="summary-title">Your order</h2>
             {lines.length === 0 ? (
-                <p>Choose tickets above to start an order.</p>
+                <p className="summary-empty">Choose tickets above to start an order.</p>
             ) : (
-                <ul>
+                <ul className="summary-lines">
                     {lines.map((line) => (
                         <li key={line.tier.id}>
                             {line.quantity} × {tierLabel(line.tier.name)} ({formatUsd(line.tier.priceCents)}):{" "}
@@ -22,8 +22,9 @@ export function OrderSummary({ lines, totalCents }: OrderSummaryProps) {
                     ))}
                 </ul>
             )}
-            <p>
-                <strong>Total: {formatUsd(totalCents)}</strong>
+            <p className="summary-total">
+                <span>Total</span>
+                <span>{formatUsd(totalCents)}</span>
             </p>
         </section>
     );
