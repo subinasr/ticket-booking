@@ -1,4 +1,4 @@
-import type { Tier, TierName } from "./api/types";
+import type { BookingItemRequest, Tier, TierName } from "./api/types";
 
 export const MAX_QUANTITY_PER_TIER = 10;
 
@@ -30,4 +30,8 @@ export function buildOrderLines(tiers: Tier[], quantities: Quantities): OrderLin
 
 export function orderTotalCents(lines: OrderLine[]): number {
     return lines.reduce((sum, line) => sum + line.subtotalCents, 0);
+}
+
+export function toRequestItems(lines: OrderLine[]): BookingItemRequest[] {
+    return lines.map((line) => ({ tier: line.tier.name, quantity: line.quantity }));
 }
