@@ -11,7 +11,10 @@
         "typecheck": "tsc --noEmit",
         "lint": "eslint .",
         "test": "vitest run",
-        "test:watch": "vitest"
+        "test:watch": "vitest",
+        "db:migrate": "tsx --env-file-if-exists=../.env src/db/cli.ts migrate",
+        "db:seed": "tsx --env-file-if-exists=../.env src/db/cli.ts seed",
+        "db:setup": "tsx --env-file-if-exists=../.env src/db/cli.ts setup"
     },
     "type": "commonjs",
     "dependencies": {
