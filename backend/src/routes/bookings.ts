@@ -1,7 +1,8 @@
 import { Router } from "express";
+import { AppError } from "../errors";
 import { validateBody } from "../middleware/validate";
 import { bookingHeadersSchema, createBookingBodySchema, type CreateBookingBody } from "../schemas/booking";
-import { createBooking } from "../services/booking";
+import { placeBooking } from "../services/checkout";
 
 export const bookingsRouter = Router();
 
@@ -12,6 +13,14 @@ bookingsRouter.post("/", validateBody(createBookingBodySchema), async (req, res)
     });
     const body = req.body as CreateBookingBody;
 
-    const { booking, replayed } = await createBooking({ userId, idempotencyKey, items: body.items });
+    const { booking, replayed } = await placeBooking({ userId, idempotencyKey, items: body.items });
+
+    // retrying needs a new idempotency key
+    if (booking.status === "FAILED") {
+        throw new AppError(402, "PAYMENT_FAILED", "Payment failed. Your tickets were released.", {
+            bookingId: booking.id,
+        });
+    }
+
     res.status(replayed ? 200 : 201).json({ booking });
 });
