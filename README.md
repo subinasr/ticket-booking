@@ -139,7 +139,48 @@ The assignment lists only `CONFIRMED` and `FAILED`. `PENDING` is the extra state
 
 ## Scaling discussion
 
-_TBD_ (99.99% availability, 1M DAU / 50k concurrent users, p95 < 500ms, global users)
+This section is a design discussion. The code runs on a single machine and none of the numbers below were load tested.
+
+### Load estimate
+
+- 1M daily users with 50k at the same time. Most of them browse, and few buy. If each open page polls availability every 10 seconds, 50k users make about **5,000 reads per second**. Bookings are a small fraction of that, but they spike when a popular concert goes on sale.
+- Reads are cheap and cacheable. Writes are the hard part, because every booking for a tier updates the same row.
+
+### Availability: 99.99%
+
+99.99% allows about 4 minutes of downtime a month, so no single component can be a single point of failure and deploys cannot cause downtime.
+
+- **API:** it is stateless, so run several copies across availability zones behind a load balancer with health checks (`/health` already checks the database). Roll out new versions gradually and drain connections on shutdown.
+- **Database:** Postgres is the one stateful part. Use a managed primary with a synchronous standby in another zone and automatic failover, so a failure loses no committed bookings and recovers within a minute or so. Take backups and point-in-time recovery as the last line of defense.
+- **Schema changes:** make migrations backward compatible (add, then migrate, then remove) so old and new API versions can run together during a deploy.
+- **Payment provider:** it is the main external dependency. Use timeouts and a circuit breaker so a slow provider cannot exhaust API capacity. A failed payment already releases stock safely.
+- **Frontend:** static files on a CDN stay up even when the API is struggling.
+
+### Throughput and the hot row
+
+Every booking for VIP locks the VIP row until its transaction commits, so bookings for one tier run one after another. If a transaction holds the lock for roughly 2 to 5 ms, that is a ceiling of a few hundred bookings per second per tier. That is plenty for normal days and may not be enough for a sell-out onsale, so the plan, in order of effort, is:
+
+1. **Shorten the lock.** Update the stock row last in the transaction, so it is held only briefly.
+2. **Absorb reads.** Cache `GET /api/tiers` for a second or two in the API or at the CDN, and use read replicas. This removes the 5,000 reads per second from the primary and costs a little staleness. Writes stay correct.
+3. **Pool connections.** Put PgBouncer in front of Postgres so thousands of API connections share a small number of database connections.
+4. **Control the flood.** Add rate limiting and a virtual waiting room (a queue in front of the booking endpoint) so a burst is admitted at a rate the database can sustain, instead of failing with errors.
+5. **Shard the counter.** Split a tier's stock into N sub-counters (for example 20 rows of 5 tickets) and have each request try one. This multiplies write throughput by N. The cost is that a request may need to try several rows, and the total available is only known by summing them.
+
+### Latency: p95 under 500 ms
+
+A booking is a few indexed statements in one transaction plus the payment call, so database time is a few milliseconds. The budget goes to network round trips and the payment provider. To stay under 500 ms at p95:
+
+- Keep transactions short and never hold a lock during payment (already the case).
+- Set a timeout on the payment call, well under 500 ms where possible, and treat a timeout as a failure that releases the stock.
+- Keep the API and database in the same region, and index every lookup (`idempotency_key` and the foreign keys already are).
+- Track p95 per endpoint to know where time goes (see Future improvements).
+
+### Global users
+
+- **Static assets and reads** go through a CDN, so users everywhere load the page and see availability quickly.
+- **Writes** must go to one place. Stock is a single shared number, and two regions each accepting bookings could sell the same ticket twice. Keep one write region for the stock. A user far away pays the extra round trip, roughly 100 to 250 ms, which fits within the 500 ms budget. Regions can serve read replicas for availability.
+- **Currency** is USD only, as the assignment requires. Showing local currency would be a display conversion on the frontend, while the charge stays in USD.
+- **Growing beyond one region:** partition by event, with each event's inventory owned by one region. A concert still has a single authority for its stock, while different events can live close to their buyers.
 
 ## Testing
 
