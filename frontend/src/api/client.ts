@@ -28,10 +28,14 @@ async function request<T>(path: string, init?: RequestInit): Promise<{ status: n
 
     if (!response.ok) {
         const error = (body as { error?: { code?: ApiErrorCode; message?: string; details?: unknown } } | null)?.error;
+        const fallback =
+            response.status >= 500
+                ? "The server is unavailable. Please try again in a moment."
+                : "Unexpected response from the server";
         throw new ApiError(
             response.status,
             error?.code ?? "UNEXPECTED_RESPONSE",
-            error?.message ?? "Unexpected response from the server",
+            error?.message ?? fallback,
             error?.details,
         );
     }
