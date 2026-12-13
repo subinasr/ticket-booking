@@ -12,6 +12,6 @@ bookingsRouter.post("/", validateBody(createBookingBodySchema), async (req, res)
     });
     const body = req.body as CreateBookingBody;
 
-    const booking = await createBooking({ userId, idempotencyKey, items: body.items });
-    res.status(201).json({ booking });
+    const { booking, replayed } = await createBooking({ userId, idempotencyKey, items: body.items });
+    res.status(replayed ? 200 : 201).json({ booking });
 });
